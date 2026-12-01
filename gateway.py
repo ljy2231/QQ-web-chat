@@ -21,7 +21,7 @@ DATA = Path('/data')
 CONFIG = DATA / 'gateway.json'
 APP = Path('/app')
 UPSTREAM = 'http://127.0.0.1:4001'
-VERSION = '2.3.1'
+VERSION = '2.3.2'
 FRAME = 8 * 1024 * 1024
 HOP = {'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
        'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade'}
@@ -201,6 +201,15 @@ def external(request, cfg):
                     peer = addr
         if proto not in ('http', 'https'):
             raise ValueError
+        # A reverse proxy often forgets X-Forwarded-Proto. If the request already
+        # carries the configured public host, keep the public scheme instead of
+        # silently downgrading an HTTPS site to HTTP (which breaks Origin checks).
+        try:
+            public = urlsplit(cfg['public_url'])
+            if authority(host) == authority(public.netloc) and proto != public.scheme:
+                proto = public.scheme
+        except ValueError:
+            pass
         return str(peer), proto, authority(host)
     except (TypeError, ValueError):
         raise web.HTTPBadRequest(text='无效的主机或代理请求头') from None

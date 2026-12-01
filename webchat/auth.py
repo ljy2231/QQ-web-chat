@@ -268,8 +268,17 @@ class SessionManager:
         return self.gateway_mode and _loopback(request.remote or "") and self._trusted(request.remote)
 
     def expected_origin(self, request):
-        if self.public_origin and not self.gateway_peer(request):
-            return self.public_origin
+        if self.public_origin:
+            # Same public host already in the Host header: trust the configured
+            # scheme even when the proxy omitted X-Forwarded-Proto.
+            try:
+                if (_origin("https://" + request.host) == self.public_origin or
+                        _origin("http://" + request.host) == self.public_origin):
+                    return self.public_origin
+            except ValueError:
+                pass
+            if not self.gateway_peer(request):
+                return self.public_origin
         scheme = "https" if self.secure_request(request) else "http"
         try:
             return _origin(scheme + "://" + request.host)

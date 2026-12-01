@@ -1,6 +1,6 @@
 # QQWebchat 交接文档
 
-> 版本：2.3.1 · 更新日期：2026-12-02 · 维护者：ljy2231
+> 版本：2.3.2 · 更新日期：2026-12-02 · 维护者：ljy2231
 
 ## 1. 项目是什么
 
@@ -16,11 +16,11 @@ QQWebchat 是一个连接 NapCat 的单账户 QQ 网页终端，支持私聊/群
 | 项目 | 地址 |
 | --- | --- |
 | 源码仓库 | https://github.com/ljy2231/QQ-web-chat |
-| 最新标签 | `v2.3.1` |
-| Release | https://github.com/ljy2231/QQ-web-chat/releases/tag/v2.3.1 |
-| 成品镜像 | `ghcr.io/ljy2231/qq-web-chat:2.3.1`（公开，可匿名拉取） |
+| 最新标签 | `v2.3.2` |
+| Release | https://github.com/ljy2231/QQ-web-chat/releases/tag/v2.3.2 |
+| 成品镜像 | `ghcr.io/ljy2231/qq-web-chat:2.3.2`（公开，可匿名拉取） |
 
-镜像由 GitHub Actions（`.github/workflows/docker-image.yml`）在推送 `v*` 标签时自动构建并发布，同时打 `2.3.1`、`v2.3.1`、`latest` 三个标签。
+镜像由 GitHub Actions（`.github/workflows/docker-image.yml`）在推送 `v*` 标签时自动构建并发布，同时打 `2.3.2`、`v2.3.2`、`latest` 三个标签。
 
 ## 3. 部署
 
@@ -158,7 +158,7 @@ docker run --rm -i --network none --tmpfs /data:rw,uid=10001,gid=10001 \
 按顺序排查：
 
 1. **公开地址与访问域名不一致**。登录会校验 `Origin`，不一致即返回 403 `origin denied`。先直连 `http://服务器IP:4500/web` 打开面板，把「部署与连接 → 公开地址」改成 `https://你的域名`。
-2. **未开启反向代理，或受信代理填错**。网关不信任 `X-Forwarded-Proto` 时会把 HTTPS 请求当成 HTTP，同样 403。受信代理要填反向代理访问本服务的来源 IP；Docker 端口映射下通常是 `172.17.0.1/32` 这类网桥地址，**填 `127.0.0.1` 通常无效**。
+2. **公开地址已经正确，但反向代理设置过度**。只要「公开地址」填的是 `https://你的域名`，新版本就会按 Host 命中公开地址来判定 HTTPS，反代不传 `X-Forwarded-Proto` 也能登录，无需开启「反向代理」或填受信代理。只有要用「仅反代可用」时才需要：受信代理填反向代理到本服务的真实来源 IP（Docker 映射常见 `172.17.0.1/32`，**填 `127.0.0.1` 无效**）。
 3. **反向代理没传 `X-Forwarded-Proto`**。nginx 需要：
 
    ```nginx
@@ -207,3 +207,4 @@ curl -s http://127.0.0.1:4500/api/ui_settings
 | 2.2.5 | 移除登录页粉色粒子连线、粉色光斑与残留粉色样式 |
 | 2.3.0 | 登录页进场动画与微交互（错峰浮现、按钮扫光、错误抖动、弹层过渡、toast 滑入） |
 | 2.3.1 | 修复反向代理登录：保存前校验可达性防止锁死、登录失败显示具体原因、受信代理填写提示 |
+| 2.3.2 | 反向代理登录再修复：Host 匹配公开地址即按 HTTPS 判定，无需 X-Forwarded-Proto 与受信代理；设置保存失败显示服务端原因 |

@@ -16,5 +16,5 @@ n=0
 until compose exec -T web python -c "import socket; socket.create_connection(('127.0.0.1',4500),1).close()" >/dev/null 2>&1; do
  n=$((n+1)); if [ "$n" -ge 20 ]; then echo '服务未就绪，请用 docker compose logs web 查看原因' >&2; exit 1; fi; sleep 1
 done
-printf '\nQQWebchat 2.3.1 已启动。访问 http://%s:%s/\n' "$(if [ "$QQWC_BIND" = 0.0.0.0 ]; then printf '服务器IP'; else printf '%s' "$QQWC_BIND"; fi)" "$QQWC_PORT"
+printf '\nQQWebchat 2.3.2 已启动。访问 http://%s:%s/\n' "$(if [ "$QQWC_BIND" = 0.0.0.0 ]; then printf '服务器IP'; else printf '%s' "$QQWC_BIND"; fi)" "$QQWC_PORT"
 compose exec -T web python -c "from pathlib import Path; print('已完成初始化；沿用原配置。' if Path('/data/gateway.json').exists() else '首次使用：现在打开网页设置你的 WebToken，无需读取日志。公网开放时请及时完成初始化。')"
