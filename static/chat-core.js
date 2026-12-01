@@ -19,7 +19,7 @@
         function finish() {
             if (done) return; done = true;
             var data = null;
-            try { data = JSON.parse(x.responseText); } catch (ignore) {}
+            try { data = JSON.parse(x.responseText); } catch (ignore) { if (x.responseText) data = { error: String(x.responseText).slice(0, 200) }; }
             callback(x.status || 0, data);
         }
         x.onreadystatechange = function () { if (x.readyState === 4) finish(); };

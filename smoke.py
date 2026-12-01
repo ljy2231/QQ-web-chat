@@ -30,6 +30,8 @@ async def main():
             prefs=json.loads(await request('GET','/desk/api/settings',[200])); revised=dict(whitelist=['10101'],blacklist=['20202'],admin_qq_id='30303',chat_background=True,use_image_host=False,theme='dark',theme_auto=True,dark_start='22:10',dark_end='07:15',sound_enabled=False)
             await request('POST','/desk/api/settings',[200],json={**revised,'revision':prefs['revision']}); await request('POST','/desk/api/settings',[409],json={**revised,'revision':prefs['revision']}); actual=json.loads(await request('GET','/desk/api/settings',[200])); assert all(actual[k]==v for k,v in revised.items()); print('PASS: original settings round-trip and concurrent-edit protection')
             cfg=json.loads(await request('GET','/desk/api/admin/config',[200])); assert 'connection_token' not in cfg and 'web_token' not in cfg
+            lock={**cfg,'proxy_enabled':True,'proxy_only':True,'trusted_proxies':['127.0.0.1/32']}
+            await request('POST','/desk/api/admin/config',[400],json=lock); print('PASS: lockout guard rejects proxy_only without forwarded proto')
             diag=json.loads(await request('GET','/desk/api/admin/diagnostics',[200])); assert diag['web_ready'] and not diag['napcat_connected'] and not diag['qq_online']
             async with s.ws_connect(base+'/ws',headers={'Authorization':'Bearer '+initial['connection_token']}) as ws:
                 await ws.send_json({'post_type':'meta_event','status':{'online':True}})

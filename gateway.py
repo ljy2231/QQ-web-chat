@@ -21,7 +21,7 @@ DATA = Path('/data')
 CONFIG = DATA / 'gateway.json'
 APP = Path('/app')
 UPSTREAM = 'http://127.0.0.1:4001'
-VERSION = '2.3.0'
+VERSION = '2.3.1'
 FRAME = 8 * 1024 * 1024
 HOP = {'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
        'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade'}
@@ -409,6 +409,14 @@ class Gateway:
             except ValueError as e:
                 return json_result({'error':str(e)},400)
             if updated != c:
+                # Never persist a configuration that would lock this very request out.
+                # external() re-checks the current peer against the new rules, so a wrong
+                # trusted_proxies / proxy_only combination is rejected instead of applied.
+                try:
+                    external(r, updated)
+                except web.HTTPException:
+                    me = r.remote or '未知地址'
+                    return json_result({'error': f'保存被拒绝：新配置会拒绝你当前的访问（来源 {me}）。请把 {me} 加入受信代理，或关闭“Web 面板仅反代可用”。'}, 400)
                 save_config(updated)
                 self.cfg = updated
                 if any(c[k]!=updated[k] for k in (*PRIVATE,'public_url')):

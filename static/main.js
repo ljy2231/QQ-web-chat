@@ -435,7 +435,15 @@ let ws = null;
                     if (loginBtn.dataset.request !== marker) return;
                     sessionRequest = null; loginBtn.disabled = false; loginBtn.innerText = '登录';
                     if (status === 200) enterSession();
-                    else { loginError.classList.remove('hidden'); loginError.innerText = status === 0 ? '登录超时或网络错误，请重试' : '登录失败，请检查密码或稍后重试'; }
+                    else {
+                        loginError.classList.remove('hidden');
+                        const reason = data && data.error;
+                        if (status === 0) loginError.innerText = '登录超时或网络错误，请重试';
+                        else if (reason === 'origin denied') loginError.innerText = '跨域校验失败：访问域名与面板中的“公开地址”不一致。请直连 IP 打开面板，把公开地址改成当前域名后再试。';
+                        else if (reason === 'HTTPS required') loginError.innerText = '该实例要求 HTTPS 访问，请用 https:// 打开，或把公开地址改为 http。';
+                        else if (reason === 'invalid credentials') loginError.innerText = 'WebToken 不正确，请检查后重试。';
+                        else loginError.innerText = '登录失败，请检查密码或稍后重试';
+                    }
                 });
             }
             function clearSession(message, preserveLookups) {
