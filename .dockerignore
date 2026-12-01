@@ -9,6 +9,8 @@
 !templates/*.html
 !static/
 !static/demo.*
+!static/chat-core.js
+!static/nr.js
 !vendor-amd64/
 !vendor-amd64/**
 !requirements.txt

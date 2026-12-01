@@ -1,10 +1,130 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QQWebchat · 轻量版</title><style>body{font:16px/1.5 system-ui,sans-serif;color:#17243b;background:#f5f7fb;margin:0}main{max-width:44em;margin:auto;padding:1em}h1{font-size:1.45em;border-bottom:1px solid #e5eaf2;padding-bottom:.6em}section{background:white;border:1px solid #e5eaf2;border-radius:14px;padding:1em;margin:.75em 0}input,button,select,textarea{font:inherit;padding:.45em .7em;max-width:100%;box-sizing:border-box;border:1px solid #ced8e6;border-radius:7px;color:inherit;background:white}button{cursor:pointer;background:#2964e5;color:white;border-color:#2964e5}button:disabled{opacity:.55}a{color:#2964e5}#msgs{height:45vh;overflow:auto}p{white-space:pre-wrap;word-wrap:break-word}textarea{width:100%}small{color:#556278;font-size:.65em}@media(prefers-color-scheme:dark){body{color:#e6edf7;background:#101723}section,input,select,textarea{background:#172131;border-color:#334258}a,small{color:#82aaff}}</style></head><body><main><h1>QQWebchat <small>轻量版</small></h1><a id="full" href="../">进入完整面板</a> · <span id="status" role="status">正在检查会话…</span><section id="gate"><form id="login"><label>WebToken <input id="token" type="password" required></label> <button>登录</button></form></section><section id="room" style="display:none"><button id="logout">退出</button> <label>会话 <select id="peers"><option value="">请选择会话</option></select></label><div id="msgs" aria-live="polite"></div><form id="compose"><textarea id="text" aria-label="文字消息" rows="2"></textarea><button id="send" disabled>发送文字</button></form></section><p id="note" role="status"></p><noscript>本页需要开启 JavaScript。</noscript></main><script>
-(function(){'use strict';var $=function(id){return document.getElementById(id);},sid='',gen=0,online=false,sending=false,serial=0,peer='',seen={};$('full').href=location.pathname.slice(0,location.pathname.lastIndexOf('/'))||'/';
-function req(method,path,data,cb){var x=new XMLHttpRequest();x.open(method,'../api/'+path,true);x.timeout=65000;if(data!==null)x.setRequestHeader('Content-Type','application/json');x.onreadystatechange=function(){if(x.readyState!==4)return;var d={};try{d=JSON.parse(x.responseText);}catch(e){}cb(x.status,d);};x.send(data===null?null:JSON.stringify(data));}
-function note(s){$('note').textContent=s;}function update(){ $('send').disabled=!peer||!online||!sid||sending; }function gate(){++gen;sid='';peer='';online=false;sending=false;$('peers').options.length=1;$('msgs').textContent='';$('text').value='';$('room').style.display='none';$('gate').style.display='block';$('status').textContent='请登录';update();}
-function emit(payload,cb){req('POST','bridge/send',{session:sid,payload:payload},cb||function(s){if(s!==200)note('请求未完成');});}
-function append(m){var k='$'+m.message_id,p=seen[k];if(!p){p=document.createElement('p');$('msgs').appendChild(p);seen[k]=p;}p.textContent=(m.direction==='outgoing'?'我':m.sender_name||'对方')+'：'+(m.is_recalled?'[已撤回]':m.content||'[附件，请用完整面板查看]');$('msgs').scrollTop=$('msgs').scrollHeight;}
-function event(d){var i,o;if(d.type==='status'){online=!!d.connected;$('status').textContent=online?'QQ 在线':(d.napcat_connected?'QQ 离线':'NapCat 未连接');update();}if(d.type==='contact_add'){for(i=1;i<$('peers').options.length;i++)if($('peers').options[i].value===d.contact.id)return;o=document.createElement('option');o.value=d.contact.id;o.text=d.contact.name||o.value;$('peers').appendChild(o);}if(d.type==='history_data'&&d.target_id===peer){$('msgs').textContent='';seen={};for(i=0;i<d.messages.length;i++)append(d.messages[i]);}if((d.type==='message'||d.type==='message_updated'||d.type==='message_recalled')&&peer===d.target_id)append(d);if(d.type==='send_result')note(d.content||d.status);}
-function connect(){var g=++gen;sid='';online=false;update();$('gate').style.display='none';$('room').style.display='block';$('status').textContent='连接中…';function retry(s){if(g!==gen)return;if(s===401){gate();return;}online=false;sid='';update();$('status').textContent='连接中断，正在重试';setTimeout(function(){if(g===gen)connect();},2500);}function poll(){req('GET','bridge/poll?session='+encodeURIComponent(sid),null,function(s,d){if(g!==gen)return;if(s!==200||d.closed){retry(s);return;}for(var i=0;i<(d.messages||[]).length;i++){try{event(JSON.parse(d.messages[i]));}catch(e){}}poll();});}req('POST','bridge/connect',{},function(s,d){if(g!==gen)return;if(s!==200||!d.session){retry(s);return;}sid=d.session;if(peer)emit({type:'get_history',target_id:peer});poll();});}
-$('login').onsubmit=function(e){e.preventDefault();req('POST','login',{password:$('token').value},function(s){if(s===200){$('token').value='';note('');connect();}else note('登录失败，请检查 WebToken。');});};$('logout').onclick=function(){req('POST','logout',{},function(s){if(s===200||s===401){gate();note('已退出');}else note('退出失败');});};$('peers').onchange=function(){peer=this.value;seen={};$('msgs').textContent='';update();if(peer&&sid)emit({type:'get_history',target_id:peer});};$('compose').onsubmit=function(e){e.preventDefault();var t=$('text').value;if(!t||$('send').disabled)return;sending=true;update();emit({type:'send_message',content:t,msg_type:peer.split(':')[0],target_id:peer,request_id:'nr-'+Date.now()+'-'+(++serial)+'-'+Math.random().toString(36).slice(2)},function(s){sending=false;update();if(s===200)$('text').value='';else note('未能确认是否发送，请先核对聊天记录');});};req('GET','session',null,function(s,d){if(s===200&&d.authenticated)connect();else gate();});})();
-</script></body></html>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QQ Web Chat NR</title>
+<style>
+html,body{height:100%;margin:0;padding:0;}
+body{font-family:Arial,"Microsoft YaHei",sans-serif;font-size:14px;color:#333;background:#f2f3f5;overflow:hidden;}
+#login{position:fixed;left:0;top:0;right:0;bottom:0;background:#f2f3f5;z-index:100;padding:40px 16px;}
+#login .box{max-width:360px;margin:0 auto;background:#fff;border-radius:8px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.1);}
+#login h2{margin:0 0 16px;font-size:20px;}
+#login input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:16px;}
+#login button{margin-top:12px;width:100%;padding:11px;border:0;border-radius:6px;background:#3b82f6;color:#fff;font-size:16px;}
+#login .err{color:#e5484d;margin-top:10px;font-size:13px;min-height:18px;}
+#app{display:none;height:100%;}
+#sidebar{position:absolute;left:0;top:0;bottom:0;width:230px;background:#fff;border-right:1px solid #e5e5e5;overflow-y:auto;}
+#status{height:40px;line-height:40px;padding:0 12px;font-size:12px;color:#666;border-bottom:1px solid #eee;background:#fafafa;overflow:hidden;white-space:nowrap;}
+#contacts{padding:0;}
+.contact{padding:10px;border-bottom:1px solid #f0f0f0;cursor:pointer;overflow:hidden;}
+.contact.active{background:#e8f0fe;}
+.contact img{float:left;width:38px;height:38px;border-radius:50%;margin-right:8px;background:#ddd;}
+.contact .cinfo{overflow:hidden;}
+.contact .cname{font-weight:bold;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.contact .cid{font-size:11px;color:#999;}
+#chat{position:absolute;left:230px;right:0;top:0;bottom:0;display:flex;flex-direction:column;min-height:0;}
+#chatHeader{flex:0 0 auto;height:40px;line-height:40px;padding:0 12px;background:#fff;border-bottom:1px solid #e5e5e5;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#backBtn{display:none;height:40px;border:0;background:transparent;font-size:20px;color:#3b82f6;margin-right:2px;padding:0 6px;float:left;}
+#messages{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px;}
+#composer{flex:0 0 auto;background:#fff;border-top:1px solid #e5e5e5;padding:6px 8px;}
+#composer table{width:100%;border-collapse:collapse;}
+#composer td{vertical-align:middle;padding:0;}
+#composer td.cbtn{width:46px;}
+#composer td.csend{width:54px;}
+#composer td.cbtn button{width:42px;}
+#composer td.csend button{width:50px;}
+#composer input[type=text]{width:100%;height:32px;padding:0 6px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box;-webkit-box-sizing:border-box;}
+#composer button{height:32px;padding:0;border:0;border-radius:4px;background:#3b82f6;color:#fff;font-size:13px;}
+#composer .pick{background:#eef2f7;color:#333;border:1px solid #dde3ea;}
+.msg{margin:8px 0;overflow:hidden;}
+.msg .meta{font-size:11px;color:#999;margin-bottom:2px;}
+.msg .bubble{display:inline-block;max-width:75%;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #e3e3e3;text-align:left;word-break:break-all;white-space:pre-wrap;}
+.msg.self{text-align:right;}
+.msg.self .bubble{background:#3b82f6;border-color:#3b82f6;color:#fff;}
+.msg img{max-width:100%;border-radius:4px;display:block;}
+.msg .filelink{color:inherit;text-decoration:underline;}
+.msg .recall{display:inline-block;font-size:11px;color:#999;margin-top:2px;cursor:pointer;}
+.msg.recalled{text-align:center;}
+.msg.recalled .bubble{background:#e5e5e5;border:0;color:#888;font-size:12px;border-radius:10px;}
+@media (max-width:620px){
+  #sidebar{width:100%;}
+  #chat{left:100%;}
+  #app.chat-open #sidebar{display:none;}
+  #backBtn{display:inline-block;}
+  #app.chat-open #chat{left:0;}
+}
+#status{height:auto;min-height:40px;line-height:20px;white-space:normal;padding:4px 12px;}
+#composer{box-sizing:border-box;}
+#composerInfo{font-size:11px;max-height:64px;overflow:auto;}
+#composerInfo:empty{display:none;}
+#composerInfo button{height:18px;font-size:11px;background:transparent;color:#666;text-decoration:underline;margin-left:8px;}
+.quote{border-left:3px solid #999;background:rgba(0,0,0,.08);padding:3px 6px;margin-bottom:5px;font-size:12px;cursor:pointer;}
+.msg button.recall{background:transparent;border:0;padding:2px 6px;}
+.send-state{font-size:11px;color:#777;margin:6px 0;word-break:break-all;}
+.send-state button{font-size:11px;margin-left:6px;} #logoutBtn{margin:6px 12px;}
+button:disabled{opacity:.5;} .message-segment{margin:2px 0;}
+#nrViewer{position:fixed;left:0;top:0;right:0;bottom:0;display:none;background:rgba(0,0,0,.94);z-index:300;overflow:hidden;-webkit-user-select:none;user-select:none;}
+#nrViewerStage{position:absolute;left:0;top:0;right:0;bottom:56px;overflow:hidden;}
+#nrViewerImg{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;-webkit-transform-origin:50% 50%;transform-origin:50% 50%;-webkit-user-drag:none;user-drag:none;}
+#nrViewerTip{position:absolute;left:0;right:0;top:8px;text-align:center;color:#ddd;font-size:12px;z-index:2;pointer-events:none;}
+#nrViewerBar{position:absolute;left:0;right:0;bottom:0;height:56px;background:#111;text-align:center;z-index:3;}
+#nrViewerBar button{display:inline-block;width:44%;max-width:180px;height:40px;margin:8px 5px;border:0;border-radius:6px;background:#2f5bd3;color:#fff;font-size:16px;}
+#nrViewerBar button:disabled{background:#3a3a3a;color:#999;}
+#nrViewerClose{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:40px;padding:0;z-index:4;}
+.nr-late-media{margin:4px 0;padding:2px 0;}
+.nr-late-row{margin:3px 0;}
+.nr-late-label{color:#888;font-size:12px;margin-right:8px;}
+.nr-late-download{height:26px;padding:0 12px;border:1px solid #3b82f6;border-radius:13px;background:#fff;color:#3b82f6;font-size:12px;}
+.msg.self .nr-late-label{color:#dbe7ff;}
+.msg.self .nr-late-download{background:#fff;border-color:#fff;color:#2f5bd3;}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="box">
+    <h2>安全验证</h2>
+    <input id="pwd" type="password" placeholder="请输入访问密码">
+    <button type="button" id="loginBtn">进入聊天</button>
+    <div class="err" id="loginErr"></div>
+    <div style="color:#bbb;font-size:11px;margin-top:6px">NR v8 · WebSocket 兼容版</div>
+    <button type="button" id="retryLogout">重试注销</button>
+  </div>
+</div>
+<div id="app">
+  <div id="sidebar">
+    <div id="status">等待连接...</div>
+    <button type="button" id="logoutBtn">退出登录</button>
+    <div id="contacts"></div>
+  </div>
+  <div id="chat">
+    <div id="chatHeader"><button type="button" id="backBtn">‹</button><span id="chatTitle">请选择联系人</span></div>
+    <div id="messages"></div>
+    <div id="composer">
+      <div id="composerInfo"><span id="quotePreview"></span><button id="cancelQuote" type="button">取消引用</button><br><span id="filePreview"></span><button id="cancelFile" type="button">取消附件</button><div id="feedback" role="status"></div></div>
+      <table cellpadding="0" cellspacing="0" border="0"><tr>
+        <td class="cbtn"><button type="button" class="pick" id="pickImg">图片</button></td>
+        <td class="cbtn"><button type="button" class="pick" id="pickFile">文件</button></td>
+        <td class="cinput"><input type="text" id="msgInput" placeholder="输入消息..."></td>
+        <td class="csend"><button type="button" id="sendBtn">发送</button></td>
+      </tr></table>
+      <input type="file" id="imgInput" accept="image/*" style="display:none">
+      <input type="file" id="fileInput" style="display:none">
+    </div>
+  </div>
+</div>
+<div id="nrViewer" aria-hidden="true">
+  <div id="nrViewerStage">
+    <img id="nrViewerImg" alt="图片预览">
+    <div id="nrViewerTip">单指拖动查看 · 点图片外区域关闭</div>
+  </div>
+  <div id="nrViewerBar">
+    <button type="button" id="nrZoomOut">－ 缩小</button>
+    <button type="button" id="nrZoomIn">＋ 放大</button>
+  </div>
+  <button type="button" id="nrViewerClose" aria-label="关闭">×</button>
+</div>
+<script src="/static/chat-core.js?v=4"></script>
+<script src="/static/nr.js?v=8" defer></script>
+</body>
+</html>
