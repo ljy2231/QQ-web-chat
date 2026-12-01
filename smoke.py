@@ -41,7 +41,7 @@ async def main():
             change=dict(initial,panel_path='/room',compat_enabled=True,compat_slug='lite',web_token='sample-new-web-token',connection_token='');
             await request('POST','/desk/api/admin/config',[403],json=change,headers={'Origin':'http://other.test'})
             assert json.loads(await request('POST','/desk/api/admin/config',[200],json=change))['web']=='/room'
-            await wait('/room'); await request('GET','/desk/chat',[404]); assert '轻量版' in await request('GET','/room/lite',[200]); await request('GET','/api/admin/config',[401,403]);
+            await wait('/room'); await request('GET','/desk/chat',[404]); assert 'NR v8' in await request('GET','/room/lite',[200]); await request('GET','/api/admin/config',[401,403]);
             await request('POST','/api/login',[401],json={'password':initial['web_token']}); await request('POST','/api/login',[200],json={'password':change['web_token']});
             await request('GET','/api/admin/config',[200]); print('PASS: setup, session, diagnostics, simulated WS, custom paths, lightweight page, rotate WebToken')
     finally:
