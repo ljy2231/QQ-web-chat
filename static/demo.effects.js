@@ -10,11 +10,22 @@
   const seen = new Set(), downloadRefs = new Map();
   const sheet = document.createElement('style');
   sheet.textContent = `
-    #gate.qqwc-paper, #desk.qqwc-paper .thread {background-image:linear-gradient(var(--qqwc-veil),var(--qqwc-veil)),var(--qqwc-image);background-repeat:no-repeat;background-position:center;background-size:cover}
-    #gate.qqwc-paper{--qqwc-veil:rgba(245,247,251,.38)} #desk.qqwc-paper .thread{--qqwc-veil:rgba(245,247,251,.30)}
-    :root[data-mode=dark] #gate.qqwc-paper{--qqwc-veil:rgba(16,23,35,.62)} :root[data-mode=dark] #desk.qqwc-paper .thread{--qqwc-veil:rgba(16,23,35,.48)}
-    #desk.qqwc-paper #messages{background:transparent} #desk.qqwc-paper .meta{background:var(--surface);border-radius:5px;padding:1px 5px;width:fit-content}
-    #desk.qqwc-paper .mine .meta{margin-left:auto}`;
+    #gate.qqwc-paper, #desk.qqwc-paper{background-image:var(--qqwc-image);background-repeat:no-repeat;background-position:center;background-size:cover;background-attachment:fixed}
+    #desk.qqwc-paper{--qqwc-glass:rgba(255,255,255,.55);--qqwc-glass-strong:rgba(255,255,255,.80);--qqwc-glass-soft:rgba(255,255,255,.42)}
+    #gate.qqwc-paper{--qqwc-glass:rgba(255,255,255,.62);--qqwc-glass-strong:rgba(255,255,255,.86)}
+    :root[data-mode=dark] #desk.qqwc-paper{--qqwc-glass:rgba(23,33,49,.62);--qqwc-glass-strong:rgba(23,33,49,.84);--qqwc-glass-soft:rgba(23,33,49,.48)}
+    :root[data-mode=dark] #gate.qqwc-paper{--qqwc-glass:rgba(23,33,49,.68);--qqwc-glass-strong:rgba(23,33,49,.88)}
+    #desk.qqwc-paper .contacts{background:var(--qqwc-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    #desk.qqwc-paper .thread,#desk.qqwc-paper #messages{background:transparent}
+    #desk.qqwc-paper .threadhead,#desk.qqwc-paper #composer{background:var(--qqwc-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    #desk.qqwc-paper .contacts input,#desk.qqwc-paper .chat-actions button{background:var(--qqwc-glass-soft);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    #desk.qqwc-paper .contact[aria-current=true]{background:var(--qqwc-glass-soft)}
+    #desk.qqwc-paper .bubble{background:var(--qqwc-glass-strong);border-color:rgba(255,255,255,.45)}
+    #desk.qqwc-paper .mine .bubble{background:var(--qqwc-glass-strong)}
+    #desk.qqwc-paper .meta{background:var(--qqwc-glass-soft);border-radius:5px;padding:1px 5px;width:fit-content}
+    #desk.qqwc-paper .mine .meta{margin-left:auto}
+    #gate.qqwc-paper .card{background:var(--qqwc-glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    #gate.qqwc-paper .authbar{background:transparent}`;
   document.head.appendChild(sheet);
   function applyOptions(data) {
     if (!data || typeof data !== 'object') return;
