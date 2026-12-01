@@ -6,7 +6,11 @@ Linux VPS 上准备 Docker Engine 和 Docker Compose v2+，一行部署：
 curl -fsSL https://raw.githubusercontent.com/ljy2231/QQ-web-chat/main/deploy.sh | sh
 ```
 
-它会下载 `2.0.1` 源码到 `./qqwebchat`，构建镜像并启动容器，默认监听 `0.0.0.0:4500`。也可以手动：
+它会下载 `2.0.1` 源码到 `./qqwebchat`，构建镜像并启动容器，默认监听 `0.0.0.0:4500`。
+
+安装时会检测服务器所在地区；如果位于中国大陆，会提示「您的服务器位于 中国大陆。是否使用 加速站加速下载？[Y/n]」，选 Y 后自动从可用的 GitHub 加速站下载源码。不想交互可设置 `QQWC_NO_MIRROR=1` 直连，或 `QQWC_GITHUB_MIRROR=https://ghfast.top/` 指定加速站。加速站只用于下载源码归档；Docker 基础镜像和 Python 依赖仍分别走 Docker Hub 与 PyPI。
+
+也可以手动：
 
 ```sh
 git clone https://github.com/ljy2231/QQ-web-chat.git
