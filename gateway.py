@@ -448,8 +448,8 @@ class Gateway:
             target = path[len(p):]
             if target not in EXACT and not target.startswith(PREFIXES):
                 raise web.HTTPNotFound()
-        elif c['compat_enabled'] and (path == '/client_ws' or path.startswith(('/api/','/files/','/static/'))):
-            target = path  # the original light page keeps absolute asset/API URLs
+        elif path == '/client_ws' or path.startswith(('/api/','/files/','/static/')):
+            target = path  # original pages keep absolute asset/API URLs
         else:
             raise web.HTTPNotFound()
         if is_ws != (target in ('/ws','/client_ws')):
