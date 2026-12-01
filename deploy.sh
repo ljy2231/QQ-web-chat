@@ -1,7 +1,7 @@
 #!/bin/sh
 # One-line deploy: curl -fsSL https://raw.githubusercontent.com/ljy2231/QQ-web-chat/main/deploy.sh | sh
 set -eu
-: "${QQWC_TAG:=2.2.2}"
+: "${QQWC_TAG:=2.2.3}"
 : "${QQWC_PORT:=4500}"
 : "${QQWC_DATA:=/opt/qqwebchat}"
 : "${QQWC_NAME:=qqwebchat}"

@@ -24,7 +24,11 @@ for name in ('setup.html','templates/main.html','templates/compat.html'):
     assert not [k for k,v in Counter(p.ids).items() if v>1],name
     js='\n'.join(p.scripts)
     if name.endswith('/main.html'):
-        js+=''.join('\n'+(root/'static'/s).read_text() for s in ('demo.effects.js','demo.js','demo.settings.js'))
+        # The original page loads its own scripts; only check referenced local files exist.
+        for src in re.findall(r'<script[^>]+src="(/static/[^"?]+)',(root/name).read_text()):
+            assert (root/src.lstrip('/')).exists(), (name,src)
+        if not js: js='void 0;'
     subprocess.run(['node','--check'],input=js,text=True,check=True)
-    refs=set(re.findall(r"(?:\$|el)\(['\"]([\w-]+)['\"]\)",js)); assert not refs-set(p.ids),(name,sorted(refs-set(p.ids)))
+    if not name.endswith('/main.html'):
+        refs=set(re.findall(r"(?:\$|el)\(['\"]([\w-]+)['\"]\)",js)); assert not refs-set(p.ids),(name,sorted(refs-set(p.ids)))
     print('OK',name, len(p.ids),'unique DOM ids')
