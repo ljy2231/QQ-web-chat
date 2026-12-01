@@ -68,8 +68,8 @@
     try {
       const d = await api('admin/diagnostics');
       box.innerHTML = [['web_ready','Web 服务','已就绪','未就绪'],['napcat_connected','NapCat','已连接','未连接'],['qq_online','QQ 账号','在线','离线']]
-        .map(([k,n,y,no]) => `<div class="flex justify-between bg-gray-50 rounded-lg px-3 py-2.5 mb-2 text-sm"><span>${n}</span><b class="${d[k]?'text-green-600':'text-gray-500'}">${d[k]===true?y:d[k]===false?no:'未知'}</b></div>`).join('');
-    } catch (e) { box.innerHTML = `<p>${esc(e.message)}</p>`; }
+        .map(([k,n,y,no]) => `<div class="ps-diag"><span>${n}</span><b class="${d[k]?'ps-ok':'ps-off'}">${d[k]===true?y:d[k]===false?no:'未知'}</b></div>`).join('');
+    } catch (e) { box.innerHTML = `<p class="ps-err">${esc(e.message)}</p>`; }
   }
 
   async function load() {
@@ -115,11 +115,11 @@
   saveBtn.onclick = async () => {
     if (busy || !saved) return; busy = true; saveBtn.disabled = true;
     try { tab === 'deploy' ? await saveDeploy() : await savePrefs(); }
-    catch (e) { const p = document.querySelector('#panel-body .ps-page'); if (p) p.insertAdjacentHTML('afterbegin', `<p class="text-red-500 text-sm">${esc(e.message)}</p>`); }
+    catch (e) { const p = document.querySelector('#panel-body .ps-page'); if (p) p.insertAdjacentHTML('afterbegin', `<p class="ps-err">${esc(e.message)}</p>`); }
     finally { busy = false; saveBtn.disabled = false; }
   };
-  function close() { dialog.classList.add('hidden'); }
-  function open() { dialog.classList.remove('hidden'); load(); }
+  function close() { dialog.classList.remove('open'); }
+  function open() { dialog.classList.add('open'); load(); }
   $('panel-close').onclick = $('panel-cancel').onclick = close;
   $('panel-mask').onclick = close;
 

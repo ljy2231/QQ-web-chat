@@ -99,8 +99,11 @@ body.theme-dark .sent-check { color: #86efac; }
 .send-state { margin: 6px 0; padding: 4px; } .send-state button { margin-left: 8px; text-decoration: underline; }
 
             /* 蓝灰登录页：保留原版登录逻辑与元素 id，仅替换外观 */
-            #login-overlay { background:#f5f7fb; gap:clamp(32px,6vw,110px); padding:40px 24px; }
-            #login-bg, #login-title, #login-footer, #bg-error { display:none !important; }
+            #login-overlay { background:linear-gradient(180deg, rgba(245,247,251,.58), rgba(245,247,251,.42)); gap:clamp(32px,6vw,110px); padding:40px 24px; }
+            #login-title, #login-footer, #bg-error { display:none !important; }
+            #login-bg { display:block !important; }
+            #login-overlay .login-story { position:relative; z-index:10; }
+            #login-overlay #login-card { position:relative; z-index:10; }
             #login-overlay .login-story { max-width:400px; }
             .login-kicker { display:block; color:#2964e5; font:700 10px/1.5 ui-monospace,monospace; letter-spacing:.16em; margin-bottom:10px; }
             #login-overlay .login-story h2 { margin:0; color:#17243b; font-size:clamp(32px,4.2vw,49px); font-weight:750; line-height:1.25; letter-spacing:-.045em; }
@@ -122,19 +125,36 @@ body.theme-dark .sent-check { color: #86efac; }
               #login-overlay .login-story p { margin-top:12px; font-size:12px; }
               #login-overlay #login-card { max-width:100%; padding:24px 20px; }
             }
-        </style>
-        <style>
-            #panel-settings .ps-tab { text-align:left; padding:8px 10px; border-radius:8px; font-size:13px; color:#4b5563; }
+                    #panel-settings { display:none; position:fixed; inset:0; z-index:10000; }
+            #panel-settings.open { display:block; }
+            #panel-settings .ps-mask { position:absolute; inset:0; background:rgba(15,23,42,.42); }
+            #panel-settings .ps-panel { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(92vw,760px); height:min(72vh,620px); display:flex; overflow:hidden; background:#fff; border:1px solid #e5e7eb; border-radius:16px; box-shadow:0 24px 80px rgba(0,0,0,.25); }
+            #panel-settings .ps-tabs { width:152px; flex:none; background:#f9fafb; border-right:1px solid #e5e7eb; padding:8px; overflow:auto; }
+            #panel-settings .ps-main { flex:1; min-width:0; display:flex; flex-direction:column; }
+            #panel-settings .ps-head { display:flex; align-items:center; justify-content:space-between; padding:14px 18px 0; }
+            #panel-settings .ps-head h2 { margin:0; font-size:17px; font-weight:700; color:#1f2937; }
+            #panel-settings .ps-body { flex:1; min-height:0; overflow:auto; padding:12px 18px; }
+            #panel-settings .ps-foot { display:flex; justify-content:flex-end; gap:8px; padding:12px 18px; border-top:1px solid #e5e7eb; }
+            #panel-settings button { font:inherit; font-size:13px; padding:7px 12px; border:1px solid #dfe5ee; border-radius:8px; background:#fff; color:#374151; cursor:pointer; }
+            #panel-settings button.ps-primary { background:#2964e5; border-color:#2964e5; color:#fff; font-weight:600; }
+            #panel-settings button:disabled { opacity:.55; cursor:not-allowed; }
+            #panel-settings .ps-tab { display:block; width:100%; text-align:left; padding:8px 10px; margin-bottom:3px; border:0; border-radius:8px; background:transparent; color:#4b5563; }
             #panel-settings .ps-tab[aria-pressed="true"] { background:#eef3ff; color:#2964e5; font-weight:600; }
             #panel-settings h3 { font-size:15px; font-weight:700; margin:0 0 6px; color:#17243b; }
             #panel-settings p { font-size:12px; color:#6b7280; margin:4px 0 14px; line-height:1.7; }
             #panel-settings label { display:block; font-size:12px; font-weight:600; margin:12px 0 5px; color:#374151; }
-            #panel-settings input:not([type=checkbox]):not([type=radio]), #panel-settings textarea, #panel-settings select { width:100%; box-sizing:border-box; border:1px solid #dfe5ee; border-radius:8px; padding:9px 10px; font:inherit; font-size:13px; }
+            #panel-settings input:not([type=checkbox]):not([type=radio]), #panel-settings textarea, #panel-settings select { width:100%; box-sizing:border-box; border:1px solid #dfe5ee; border-radius:8px; padding:9px 10px; font:inherit; font-size:13px; color:#111827; background:#fff; }
             #panel-settings textarea { min-height:120px; resize:vertical; }
             #panel-settings .ps-choice { display:inline-flex; align-items:center; gap:6px; margin:6px 14px 6px 0; font-weight:500; }
             #panel-settings .ps-row { display:flex; gap:8px; align-items:center; }
-            #panel-settings .ps-actions { display:flex; justify-content:flex-end; gap:8px; padding:12px 16px; border-top:1px solid #e5e7eb; }
             #panel-settings .ps-page { display:none; } #panel-settings .ps-page.active { display:block; }
+            #panel-settings .ps-diag { display:flex; justify-content:space-between; background:#f9fafb; border-radius:8px; padding:10px 12px; margin-bottom:8px; font-size:13px; }
+            #panel-settings .ps-ok { color:#15803d; } #panel-settings .ps-off { color:#6b7280; } #panel-settings .ps-err { color:#dc2626; font-size:12px; }
+            @media (max-width:640px) {
+              #panel-settings .ps-panel { width:94vw; height:82vh; flex-direction:column; }
+              #panel-settings .ps-tabs { width:100%; display:flex; flex-wrap:wrap; gap:2px; border-right:0; border-bottom:1px solid #e5e7eb; }
+              #panel-settings .ps-tab { width:auto; margin:0; }
+            }
         </style>
     </head>
     <body class="bg-gray-100 h-screen w-screen overflow-hidden flex font-sans text-gray-800">
@@ -304,20 +324,17 @@ body.theme-dark .sent-check { color: #86efac; }
             </div>
         </div>
     
-        <div id="panel-settings" class="fixed inset-0 z-[10000] hidden">
-            <div class="absolute inset-0 bg-black/40" id="panel-mask"></div>
-            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl w-[92vw] max-w-[760px] h-[72vh] flex overflow-hidden border border-gray-200">
-                <nav class="w-40 bg-gray-50 border-r border-gray-200 p-2 shrink-0 overflow-y-auto" id="panel-tabs" aria-label="设置分类"></nav>
-                <div class="flex-1 flex flex-col min-w-0">
-                    <div class="flex items-center justify-between px-5 pt-4">
-                        <h2 class="text-lg font-bold text-gray-800">设置</h2>
-                        <button type="button" id="panel-close" class="text-gray-500 hover:text-gray-700">关闭</button>
-                    </div>
-                    <div id="panel-body" class="flex-1 overflow-y-auto px-5 py-3"></div>
-                    <div class="ps-actions"><button type="button" id="panel-cancel" class="px-4 py-1.5 text-sm rounded-md border border-gray-300 text-gray-600">取消</button><button type="button" id="panel-save" class="px-4 py-1.5 text-sm rounded-md bg-blue-500 text-white">保存</button></div>
+        <div id="panel-settings">
+            <div class="ps-mask" id="panel-mask"></div>
+            <div class="ps-panel">
+                <nav class="ps-tabs" id="panel-tabs" aria-label="设置分类"></nav>
+                <div class="ps-main">
+                    <div class="ps-head"><h2>设置</h2><button type="button" id="panel-close">关闭</button></div>
+                    <div id="panel-body" class="ps-body"></div>
+                    <div class="ps-foot"><button type="button" id="panel-cancel">取消</button><button type="button" id="panel-save" class="ps-primary">保存</button></div>
                 </div>
             </div>
         </div>
-<script src="/static/panel-settings.js?v=1" defer></script>
+        <script src="/static/panel-settings.js?v=1" defer></script>
 </body>
     </html>
