@@ -1,4 +1,4 @@
-# QQWebchat 2.0.1 · Docker Demo
+# QQWebchat 2.2.1 · Docker Demo
 
 Linux VPS 上准备 Docker，一行部署成品镜像（无需在服务器构建）：
 
@@ -6,12 +6,12 @@ Linux VPS 上准备 Docker，一行部署成品镜像（无需在服务器构建
 curl -fsSL https://raw.githubusercontent.com/ljy2231/QQ-web-chat/main/deploy.sh | sh
 ```
 
-镜像由 GitHub Actions 云构建并发布到公开的 GHCR：`ghcr.io/ljy2231/qq-web-chat:2.0.1`。安装时会检测服务器所在地区；位于中国大陆时会提示「您的服务器位于 中国大陆，是否使用加速站加速下载？[Y/n]」，并列出南京大学 GHCR 镜像、DockerProxy、DaoCloud 和直连供选择，拉取失败会自动回退直连。也可以直接运行：
+镜像由 GitHub Actions 云构建并发布到公开的 GHCR：`ghcr.io/ljy2231/qq-web-chat:2.2.1`。安装时会检测服务器所在地区；位于中国大陆时会提示「您的服务器位于 中国大陆，是否使用加速站加速下载？[Y/n]」，并列出南京大学 GHCR 镜像、DockerProxy、DaoCloud 和直连供选择，拉取失败会自动回退直连。也可以直接运行：
 
 ```sh
 docker run -d --name qqwebchat --restart unless-stopped \
   -p 4500:4500 -v /opt/qqwebchat:/data \
-  ghcr.io/ljy2231/qq-web-chat:2.0.1
+  ghcr.io/ljy2231/qq-web-chat:2.2.1
 ```
 
 不想交互或指定镜像源：`QQWC_NO_MIRROR=1`、`QQWC_MIRROR=ghcr.nju.edu.cn/`。改端口用 `QQWC_PORT=4510`，改数据目录用 `QQWC_DATA=/srv/qqwebchat`。

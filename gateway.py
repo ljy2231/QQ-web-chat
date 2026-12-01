@@ -21,7 +21,7 @@ DATA = Path('/data')
 CONFIG = DATA / 'gateway.json'
 APP = Path('/app')
 UPSTREAM = 'http://127.0.0.1:4001'
-VERSION = '2.0.1'
+VERSION = '2.2.1'
 FRAME = 8 * 1024 * 1024
 HOP = {'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
        'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade'}
