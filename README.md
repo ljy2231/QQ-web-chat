@@ -1,24 +1,28 @@
 # QQWebchat 2.0.1 · Docker Demo
 
-Linux VPS 上准备 Docker Engine 和 Docker Compose v2+，一行部署：
+Linux VPS 上准备 Docker，一行部署成品镜像（无需在服务器构建）：
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ljy2231/QQ-web-chat/main/deploy.sh | sh
 ```
 
-它会下载 `2.0.1` 源码到 `./qqwebchat`，构建镜像并启动容器，默认监听 `0.0.0.0:4500`。
+镜像由 GitHub Actions 云构建并发布到公开的 GHCR：`ghcr.io/ljy2231/qq-web-chat:2.0.1`。安装时会检测服务器所在地区；位于中国大陆时会提示「您的服务器位于 中国大陆，是否使用加速站加速下载？[Y/n]」，并列出南京大学 GHCR 镜像、DockerProxy、DaoCloud 和直连供选择，拉取失败会自动回退直连。也可以直接运行：
 
-安装时会检测服务器所在地区；如果位于中国大陆，会提示「您的服务器位于 中国大陆。是否使用 加速站加速下载？[Y/n]」，选 Y 后自动从可用的 GitHub 加速站下载源码。不想交互可设置 `QQWC_NO_MIRROR=1` 直连，或 `QQWC_GITHUB_MIRROR=https://ghfast.top/` 指定加速站。加速站只用于下载源码归档；Docker 基础镜像和 Python 依赖仍分别走 Docker Hub 与 PyPI。
+```sh
+docker run -d --name qqwebchat --restart unless-stopped \
+  -p 4500:4500 -v /opt/qqwebchat:/data \
+  ghcr.io/ljy2231/qq-web-chat:2.0.1
+```
 
-也可以手动：
+不想交互或指定镜像源：`QQWC_NO_MIRROR=1`、`QQWC_MIRROR=ghcr.nju.edu.cn/`。改端口用 `QQWC_PORT=4510`，改数据目录用 `QQWC_DATA=/srv/qqwebchat`。
+
+需要改代码时再从源码构建：
 
 ```sh
 git clone https://github.com/ljy2231/QQ-web-chat.git
 cd QQ-web-chat
 sh install.sh
 ```
-
-仓库不包含预编译的 Python 依赖，首次构建会联网安装 `aiohttp`，并下载 `python:3.12-slim` 基础镜像。若拿到单文件交付包，也可以直接 `sh ./qqwebchat-demo.run`。
 
 默认监听 `0.0.0.0:4500`，以独立容器、独立卷运行。不安装 NapCat，不带原服务的密码、账号、附件或数据库。需要其他端口时执行 `QQWC_PORT=4510 sh install.sh`；另开实例请指定不同的 `QQWC_PROJECT` 和端口。
 

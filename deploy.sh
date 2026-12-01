@@ -1,17 +1,12 @@
 #!/bin/sh
 # One-line deploy: curl -fsSL https://raw.githubusercontent.com/ljy2231/QQ-web-chat/main/deploy.sh | sh
 set -eu
-: "${QQWC_DIR:=$PWD/qqwebchat}"
-: "${QQWC_VERSION:=2.0.1}"
-if [ -e "$QQWC_DIR" ]; then
-  echo "目录已存在：$QQWC_DIR" >&2
-  echo "如需升级或重启，请进入该目录执行 sh install.sh" >&2
-  exit 1
-fi
-command -v curl >/dev/null 2>&1 || { echo '需要 curl' >&2; exit 2; }
+: "${QQWC_TAG:=2.0.1}"
+: "${QQWC_PORT:=4500}"
+: "${QQWC_DATA:=/opt/qqwebchat}"
+: "${QQWC_NAME:=qqwebchat}"
 command -v docker >/dev/null 2>&1 || { echo '需要 Docker' >&2; exit 2; }
-
-MIRRORS='https://ghfast.top/ https://gh-proxy.com/ https://ghproxy.cfd/ https://gh-proxy.net/ https://ghproxy.link/'
+command -v curl >/dev/null 2>&1 || { echo '需要 curl' >&2; exit 2; }
 
 country() {
   if [ -n "${QQWC_FORCE_COUNTRY:-}" ]; then printf '%s\n' "$QQWC_FORCE_COUNTRY"; return; fi
@@ -25,61 +20,70 @@ country() {
   printf '%s\n' "$c"
 }
 
-url="https://github.com/ljy2231/QQ-web-chat/archive/refs/tags/v${QQWC_VERSION}.tar.gz"
-mirror=''
-if [ -n "${QQWC_GITHUB_MIRROR:-}" ]; then
-  mirror=${QQWC_GITHUB_MIRROR%/}/
-elif [ "${QQWC_NO_MIRROR:-0}" != 1 ]; then
-  if [ "$(country)" = CN ]; then
-    printf '\n您的服务器位于 中国大陆。\n'
-    printf '是否使用 加速站加速下载？[Y/n] '
-    if [ -r /dev/tty ]; then
-      read -r answer < /dev/tty || answer=Y
-    else
-      printf '\n未检测到交互终端，默认尝试加速下载。\n'
-      answer=Y
-    fi
-    case "$answer" in
-      n|N|no|NO) ;;
-      *) mirror=auto ;;
-    esac
-  fi
-fi
-
-pick_mirror() {
-  for m in $MIRRORS; do
-    if [ "$(curl -sL -o /dev/null -w '%{http_code}' -m 8 -r 0-0 "${m}${url}" 2>/dev/null || true)" = 200 ]; then
-      printf '%s\n' "$m"
-      return 0
-    fi
-  done
-  return 1
-}
-
-if [ "$mirror" = auto ]; then
-  if mirror=$(pick_mirror); then
-    echo "使用加速站：$mirror"
+prefix=''
+if [ -n "${QQWC_MIRROR:-}" ]; then
+  prefix=${QQWC_MIRROR%/}/
+elif [ "${QQWC_NO_MIRROR:-0}" != 1 ] && [ "$(country)" = CN ]; then
+  printf '\n您的服务器位于 中国大陆，是否使用加速站加速下载？[Y/n] '
+  if [ -r /dev/tty ]; then
+    read -r answer < /dev/tty || answer=Y
   else
-    echo '加速站暂时都不可用，改用 GitHub 直连。' >&2
-    mirror=''
+    printf '\n未检测到交互终端，默认使用加速站。\n'
+    answer=Y
   fi
+  case "$answer" in
+    n|N|no|NO) ;;
+    *)
+      printf '\n请选择加速站（第三方镜像，仅用于本次镜像下载）：\n'
+      printf '  1) 南京大学 GHCR 镜像  ghcr.nju.edu.cn\n'
+      printf '  2) DockerProxy         ghcr.dockerproxy.net\n'
+      printf '  3) DaoCloud            docker.m.daocloud.io\n'
+      printf '  4) 直连 GHCR，不加速\n'
+      printf '请输入编号 [1]: '
+      if [ -r /dev/tty ]; then
+        read -r choice < /dev/tty || choice=1
+      else
+        choice=1
+      fi
+      case "$choice" in
+        2) prefix='ghcr.dockerproxy.net/' ;;
+        3) prefix='docker.m.daocloud.io/ghcr.io/' ;;
+        4) prefix='' ;;
+        *) prefix='ghcr.nju.edu.cn/' ;;
+      esac
+      ;;
+  esac
 fi
 
-mkdir -p "$QQWC_DIR"
-if [ -n "$mirror" ]; then
-  download="${mirror}${url}"
-else
-  download="$url"
+image="${prefix}ljy2231/qq-web-chat:${QQWC_TAG}"
+echo "拉取镜像 ${image} ..."
+if ! docker pull "$image"; then
+  echo '加速镜像拉取失败，改用直连 GHCR。' >&2
+  image="ghcr.io/ljy2231/qq-web-chat:${QQWC_TAG}"
+  docker pull "$image"
 fi
-echo "下载 QQWebchat ${QQWC_VERSION} 到 $QQWC_DIR"
-if ! curl -fsSL "$download" | tar xz -C "$QQWC_DIR" --strip-components=1; then
-  echo '下载或解压失败；可重试，或设置 QQWC_GITHUB_MIRROR 指定加速站。' >&2
+
+if docker container inspect "$QQWC_NAME" >/dev/null 2>&1; then
+  echo "容器 $QQWC_NAME 已存在；如需重装，请先执行 docker rm -f $QQWC_NAME" >&2
   exit 1
 fi
-[ -f "$QQWC_DIR/install.sh" ] && [ -f "$QQWC_DIR/VERSION" ] || { echo '安装包不完整。' >&2; exit 1; }
-if [ "${QQWC_DOWNLOAD_ONLY:-0}" = 1 ]; then
-  echo "仅下载模式：源码已就绪于 $QQWC_DIR"
-  exit 0
-fi
-cd "$QQWC_DIR"
-exec sh install.sh
+mkdir -p "$QQWC_DATA"
+if [ "$(id -u)" = 0 ]; then chown 10001:10001 "$QQWC_DATA"; fi
+
+docker run -d --name "$QQWC_NAME" --restart unless-stopped \
+  -p "${QQWC_PORT}:4500" -v "${QQWC_DATA}:/data" "$image" >/dev/null
+
+echo '等待服务就绪 ...'
+n=0
+until curl -fsS -o /dev/null "http://127.0.0.1:${QQWC_PORT}/" 2>/dev/null; do
+  n=$((n+1))
+  if [ "$n" -ge 30 ]; then
+    echo "服务未就绪，请查看 docker logs ${QQWC_NAME}" >&2
+    exit 1
+  fi
+  sleep 1
+done
+
+ip=$(curl -fsS -m 5 https://api.ipify.org 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}')
+printf '\n✅ QQWebchat %s 已启动\n   访问地址：http://%s:%s/\n   数据目录：%s\n' "$QQWC_TAG" "$ip" "$QQWC_PORT" "$QQWC_DATA"
+printf '   首次打开请完成初始化并设置 WebToken。\n'
