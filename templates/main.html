@@ -14,7 +14,8 @@
             .context-menu.show { display: block; }
             .ctx-item { padding: 10px 20px; font-size: 14px; cursor: pointer; color: #374151; transition: background 0.2s; text-align: center;}
             .ctx-item:hover { background: #f3f4f6; }
-            .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; z-index: 9999; transition: opacity 0.3s; }
+            .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; z-index: 9999; transition: opacity 0.3s; animation: toastIn .28s cubic-bezier(.22,.61,.36,1); }
+            @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
             #drop-overlay { position: fixed; inset: 0; background: rgba(59,130,246,0.2); border: 4px dashed #3b82f6; z-index: 9998; display: none; align-items: center; justify-content: center; pointer-events: none; }
             #drop-overlay.show { display: flex; }
@@ -27,8 +28,7 @@
             /* 加粗完成后：光完全消失 */
             #login-title-svg.title-bold { filter: none; }
             /* 标题写完后，登录框从下方渐变浮出 */
-            #login-card { pointer-events: none; opacity: 0; transform: translateY(34px); animation: cardIn 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 3s forwards; background-color: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: rgba(255,255,255,.65); }
-            @keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+            #login-card { background-color: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: rgba(255,255,255,.65); }
 
             /* 登录页背景柔光 */
             #login-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
@@ -38,16 +38,10 @@
             #bg-error { position: absolute; top: 14px; left: 16px; z-index: 20; font-size: 12px; color: #ef4444; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
             #bg-error.show { opacity: 1; }
             #login-footer { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 11px; letter-spacing: .02em; color: rgba(31,41,55,.35); pointer-events: none; z-index: 20; }
-            #login-bg .blob-a { width: 380px; height: 380px; background: rgba(59,130,246,.20); top: -70px; left: -60px; }
+            #login-bg .blob-a { width: 380px; height: 380px; background: rgba(59,130,246,.20); top: -70px; left: -60px; animation: blobFloat 16s ease-in-out infinite alternate, blobBreathe 9s ease-in-out infinite; }
+            @keyframes blobBreathe { 0%,100% { opacity: .20; } 50% { opacity: .34; } }
             @keyframes blobFloat { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(50px,36px,0) scale(1.18); } }
 
-            /* 登录框内容依次浮现 */
-            #login-card > * { opacity: 0; transform: translateY(8px); animation: cardItemIn .55s ease forwards; }
-            #login-card > h2 { animation-delay: 3.2s; }
-            #login-card > input { animation-delay: 3.34s; }
-            #login-card > button { animation-delay: 3.46s; }
-            #login-card > #login-error { animation-delay: 3.5s; }
-            @keyframes cardItemIn { to { opacity: 1; transform: translateY(0); } }
 
             /* 按钮质感 */
             #login-btn:active { transform: scale(.985); }
@@ -86,7 +80,13 @@
             body.theme-dark #save-wallpaper-btn { background: rgba(23,26,33,.85); color: #e5e7eb; }
             body.wallpaper-save-visible #chat-area > div:first-child { padding-right: 112px; }
             @media (max-width: 767px) { body.wallpaper-save-visible #sidebar > div:first-child { padding-right: 112px; } }
-        @media (prefers-reduced-motion: reduce) { #login-card, #login-card > * { animation: none; opacity: 1; transform: none; pointer-events: auto; } #login-bg .blob { animation: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            #login-overlay .login-story .login-kicker, #login-overlay .login-story h2, #login-overlay .login-story p,
+            #login-overlay #login-card, #login-overlay #login-card > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+            #login-bg .blob { animation: none !important; }
+            #login-overlay #login-btn::after, #login-overlay .login-kicker::before { animation: none !important; }
+            #panel-settings .ps-mask, #panel-settings .ps-panel { animation: none !important; }
+        }
 .sent-bubble { display: flex; align-items: center; gap: 6px; max-width: 100%; }
 .sent-bubble > div { min-width: 0; }
 .sent-check { flex: none; color: #15803d; font-size: 13px; font-weight: bold; user-select: none; }
@@ -104,15 +104,47 @@ body.theme-dark .sent-check { color: #86efac; }
             #login-overlay .login-story h2 { margin:0; color:#17243b; font-size:clamp(32px,4.2vw,49px); font-weight:750; line-height:1.25; letter-spacing:-.045em; }
             #login-overlay .login-story em { font-style:normal; color:#2964e5; }
             #login-overlay .login-story p { max-width:360px; margin-top:22px; color:#66768e; font-size:14px; line-height:1.9; }
-            #login-overlay #login-card { width:100%; max-width:430px; padding:32px; border:1px solid #e5eaf2; border-radius:18px; background:rgba(255,255,255,.9); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); box-shadow:0 20px 60px -24px rgba(23,36,59,.28); animation:none !important; opacity:1 !important; transform:none !important; pointer-events:auto !important; }
-            #login-overlay #login-card > * { animation:none !important; opacity:1 !important; transform:none !important; }
+            #login-overlay #login-card { width:100%; max-width:430px; padding:32px; border:1px solid #e5eaf2; border-radius:18px; background:rgba(255,255,255,.9); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); box-shadow:0 20px 60px -24px rgba(23,36,59,.28); transition: box-shadow .35s ease; animation: loginCardIn .8s cubic-bezier(.22,.61,.36,1) .12s both; pointer-events:auto !important; }
+            #login-overlay #login-card:hover { box-shadow:0 26px 72px -24px rgba(23,36,59,.36); }
+            /* 卡片内元素依次浮现 */
+            /* 错误提示与重试按钮默认隐藏，不参与统一的进场时序 */
+            #login-overlay #login-card > *:not(#login-error):not(#retry-logout) { animation-name: loginFadeUp; animation-duration:.55s; animation-timing-function:cubic-bezier(.22,.61,.36,1); animation-fill-mode:both; }
+            #login-overlay #login-card > .login-kicker { animation-delay:.28s; }
+            #login-overlay #login-card > .login-title { animation-delay:.36s; }
+            #login-overlay #login-card > .login-sub { animation-delay:.44s; }
+            #login-overlay #login-card > .login-label { animation-delay:.52s; }
+            #login-overlay #login-card > #login-pwd { animation-delay:.6s; }
+            #login-overlay #login-card > #login-btn { animation-delay:.68s; }
+            #login-overlay #login-error:not(.hidden) { animation: loginErrorIn .34s cubic-bezier(.22,.61,.36,1); }
+            @keyframes loginErrorIn {
+                0% { opacity:0; transform: translateX(-7px); }
+                45% { opacity:1; transform: translateX(5px); }
+                70% { transform: translateX(-2px); }
+                100% { opacity:1; transform:none; }
+            }
+            /* 左侧文案错峰进场 */
+            #login-overlay .login-story .login-kicker,
+            #login-overlay .login-story h2,
+            #login-overlay .login-story p { animation-name: loginFadeUp; animation-duration:.7s; animation-timing-function:cubic-bezier(.22,.61,.36,1); animation-fill-mode:both; }
+            #login-overlay .login-story .login-kicker { animation-delay:.06s; }
+            #login-overlay .login-story h2 { animation-delay:.16s; }
+            #login-overlay .login-story p { animation-delay:.30s; }
+            @keyframes loginFadeUp { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+            @keyframes loginCardIn { from { opacity:0; transform: translateY(24px) scale(.985); } to { opacity:1; transform:none; } }
             #login-overlay .login-title { margin:0 0 6px; color:#17243b; font-size:22px; font-weight:700; letter-spacing:-.02em; }
             #login-overlay .login-sub { margin:0 0 22px; color:#66768e; font-size:12px; line-height:1.7; }
             #login-overlay .login-label { display:block; margin-bottom:7px; color:#17243b; font-size:13px; font-weight:600; }
             #login-overlay #login-pwd { box-sizing:border-box; margin-bottom:12px; padding:11px 13px; border:1px solid #e1e8f2; border-radius:11px; background:#fff; color:#17243b; font:inherit; font-size:14px; outline:none; }
             #login-overlay #login-pwd:focus { border-color:#2964e5; box-shadow:0 0 0 3px rgba(41,100,229,.14); }
-            #login-overlay #login-btn { padding:12px; border:0; border-radius:11px; background:#2964e5; color:#fff; font:600 14px/1.4 inherit; cursor:pointer; transition:background .15s ease; }
-            #login-overlay #login-btn:hover { background:#1f52c4; }
+            #login-overlay #login-btn { position:relative; overflow:hidden; padding:12px; border:0; border-radius:11px; background:#2964e5; color:#fff; font:600 14px/1.4 inherit; cursor:pointer; transition:background .15s ease, box-shadow .2s ease, transform .18s ease; }
+            #login-overlay #login-btn:hover { background:#1f52c4; box-shadow:0 10px 24px -12px rgba(41,100,229,.75); transform:translateY(-1px); }
+            #login-overlay #login-btn:active { transform:translateY(0) scale(.99); }
+            #login-overlay #login-btn::after { content:''; position:absolute; top:-20%; bottom:-20%; left:-75%; width:55%; pointer-events:none; background:linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent); transform:skewX(-18deg); }
+            #login-overlay #login-btn:hover::after { animation: loginSheen .75s ease-out; }
+            @keyframes loginSheen { to { left:135%; } }
+            /* kicker 前的状态小方块缓慢呼吸 */
+            #login-overlay .login-kicker::before { content:''; display:inline-block; width:5px; height:5px; margin-right:7px; vertical-align:1px; border-radius:1px; background:#2964e5; animation: loginPulse 2.4s ease-in-out infinite; }
+            @keyframes loginPulse { 0%,100% { opacity:.3; transform:scale(.8); } 50% { opacity:1; transform:scale(1); } }
             @media (max-width:767px) {
               #login-overlay { flex-direction:column; gap:26px; padding:28px 18px; }
               #login-overlay .login-story { max-width:100%; }
@@ -122,6 +154,10 @@ body.theme-dark .sent-check { color: #86efac; }
             }
                     #panel-settings { display:none; position:fixed; inset:0; z-index:10000; }
             #panel-settings.open { display:block; }
+            #panel-settings.open .ps-mask { animation: psMaskIn .18s ease both; }
+            #panel-settings.open .ps-panel { animation: psPanelIn .26s cubic-bezier(.22,.61,.36,1) both; }
+            @keyframes psMaskIn { from { opacity:0; } to { opacity:1; } }
+            @keyframes psPanelIn { from { opacity:0; transform:translate(-50%,-50%) scale(.965); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
             #panel-settings .ps-mask { position:absolute; inset:0; background:rgba(15,23,42,.42); }
             #panel-settings .ps-panel { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(92vw,760px); height:min(72vh,620px); display:flex; overflow:hidden; background:#fff; border:1px solid #e5e7eb; border-radius:16px; box-shadow:0 24px 80px rgba(0,0,0,.25); }
             #panel-settings .ps-tabs { width:152px; flex:none; background:#f9fafb; border-right:1px solid #e5e7eb; padding:8px; overflow:auto; }
