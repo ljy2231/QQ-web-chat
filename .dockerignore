@@ -12,6 +12,7 @@
 !static/chat-core.js
 !static/nr.js
 !static/qq_notify.mp3
+!static/panel-settings.js
 !static/tailwind.css
 !static/main.js
 !vendor-amd64/
