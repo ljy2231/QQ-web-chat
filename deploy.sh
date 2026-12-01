@@ -64,12 +64,26 @@ if ! docker pull "$image"; then
 fi
 
 if docker container inspect "$QQWC_NAME" >/dev/null 2>&1; then
-  echo "容器 $QQWC_NAME 已存在；如需重装，请先执行 docker rm -f $QQWC_NAME" >&2
-  exit 1
+  if [ "${QQWC_UPGRADE:-0}" = 1 ]; then
+    replace=Y
+  elif [ -r /dev/tty ]; then
+    printf '检测到已安装的 %s，是否覆盖更新（保留数据）？[y/N] ' "$QQWC_NAME"
+    read -r replace < /dev/tty || replace=N
+  else
+    replace=N
+  fi
+  case "$replace" in
+    y|Y|yes|YES) docker rm -f "$QQWC_NAME" >/dev/null ;;
+    *) echo "已取消；如需覆盖更新，设置 QQWC_UPGRADE=1 后重试。" >&2; exit 1 ;;
+  esac
 fi
 mkdir -p "$QQWC_DATA"
 if [ "$(id -u)" = 0 ]; then chown 10001:10001 "$QQWC_DATA"; fi
 
+if docker ps -q --filter "publish=${QQWC_PORT}" | grep -q .; then
+  echo "端口 ${QQWC_PORT} 已被其他容器占用；可用 QQWC_PORT=4510 换端口。" >&2
+  exit 1
+fi
 docker run -d --name "$QQWC_NAME" --restart unless-stopped \
   -p "${QQWC_PORT}:4500" -v "${QQWC_DATA}:/data" "$image" >/dev/null
 

@@ -16,6 +16,12 @@ docker run -d --name qqwebchat --restart unless-stopped \
 
 不想交互或指定镜像源：`QQWC_NO_MIRROR=1`、`QQWC_MIRROR=ghcr.nju.edu.cn/`。改端口用 `QQWC_PORT=4510`，改数据目录用 `QQWC_DATA=/srv/qqwebchat`。
 
+### 覆盖更新
+
+镜像部署：再次执行同一个 `deploy.sh`，会提示「是否覆盖更新（保留数据）[y/N]」，确认后只重建容器，`/opt/qqwebchat` 内的 WebToken、设置和聊天数据保留。非交互场景用 `QQWC_UPGRADE=1` 强制更新。
+
+源码或 Compose 部署：进入安装目录再次执行 `sh install.sh`，容器会重建，命名卷 `state` 保留数据。
+
 需要改代码时再从源码构建：
 
 ```sh
