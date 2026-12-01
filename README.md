@@ -1,4 +1,4 @@
-# QQWebchat 2.2.5 · Docker Demo
+# QQWebchat 2.2.5 · Docker Beta
 
 Linux VPS 上准备 Docker，一行部署成品镜像（无需在服务器构建）：
 
@@ -42,4 +42,4 @@ sh install.sh
 
 ## 管理
 
-在安装器打印的解包目录执行 `docker compose -p qqwebchat-wizard-demo ps`、`logs`、`stop` 或 `start`。聊天数据和配置在此项目的 `state` 命名卷内，重建容器仍保留。不要用 `down -v` 升级。原 Webchat 业务后端只绑定本容器的 `127.0.0.1:4001`，不占用宿主已有 4001 端口。已有旧 Demo 配置将保留，不强制重跑向导。
+在安装器打印的解包目录执行 `docker compose -p qqwebchat-wizard-demo ps`、`logs`、`stop` 或 `start`。聊天数据和配置在此项目的 `state` 命名卷内，重建容器仍保留。不要用 `down -v` 升级。原 Webchat 业务后端只绑定本容器的 `127.0.0.1:4001`，不占用宿主已有 4001 端口。已有旧版本配置将保留，不强制重跑向导。
