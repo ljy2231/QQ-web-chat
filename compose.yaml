@@ -1,6 +1,6 @@
 services:
   web:
-    image: qqwebchat-wizard-demo:${QQWC_BUILD_TARGET:-local}-2.2.4
+    image: qqwebchat-wizard-demo:${QQWC_BUILD_TARGET:-local}-2.2.5
     build:
       context: .
       network: ${QQWC_BUILD_NETWORK:-none}

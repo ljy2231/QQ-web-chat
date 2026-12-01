@@ -21,10 +21,9 @@
             /* 登录标题手写笔画动画 + 写完后发光变粗 */
             #login-title-svg { transition: filter 0.7s ease; opacity: 0; }
             #login-title-svg path { fill: none; stroke: #1f2937; stroke-width: 0.7; stroke-linecap: round; stroke-linejoin: round; transition: stroke-width 0.8s ease; }
-            /* 写完变粗：直接上粉光，无蓝光阶段 */
+            /* 写完变粗 */
             #login-title-svg.title-pink path,
             #login-title-svg.title-bold path { stroke-width: 1.35; }
-            #login-title-svg.title-pink { filter: drop-shadow(0 0 5px rgba(244,114,182,0.40)) drop-shadow(0 0 12px rgba(244,114,182,0.16)); }
             /* 加粗完成后：光完全消失 */
             #login-title-svg.title-bold { filter: none; }
             /* 标题写完后，登录框从下方渐变浮出 */
@@ -39,9 +38,7 @@
             #bg-error { position: absolute; top: 14px; left: 16px; z-index: 20; font-size: 12px; color: #ef4444; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
             #bg-error.show { opacity: 1; }
             #login-footer { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 11px; letter-spacing: .02em; color: rgba(31,41,55,.35); pointer-events: none; z-index: 20; }
-            #login-canvas { position: absolute; inset: 0; display: block; }
             #login-bg .blob-a { width: 380px; height: 380px; background: rgba(59,130,246,.20); top: -70px; left: -60px; }
-            #login-bg .blob-b { width: 420px; height: 420px; background: rgba(244,114,182,.15); bottom: -110px; right: -70px; animation-delay: -8s; }
             @keyframes blobFloat { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(50px,36px,0) scale(1.18); } }
 
             /* 登录框内容依次浮现 */
@@ -53,8 +50,6 @@
             @keyframes cardItemIn { to { opacity: 1; transform: translateY(0); } }
 
             /* 按钮质感 */
-            #login-btn { background-color: rgba(244,114,182,.78); box-shadow: 0 6px 18px -6px rgba(244,114,182,.50); transition: transform .15s ease, box-shadow .25s ease, background-color .25s ease; }
-            #login-btn:hover { background-color: rgba(244,114,182,.92); box-shadow: 0 10px 24px -8px rgba(244,114,182,.60); }
             #login-btn:active { transform: scale(.985); }
             /* 深色主题 */
             body.theme-dark { background:#0f1115 !important; color:#e5e7eb !important; }
@@ -170,8 +165,7 @@ body.theme-dark .sent-check { color: #86efac; }
             <div id="login-bg" aria-hidden="true">
                 <img id="login-bg-img" alt="">
                 <div id="login-bg-mask"></div>
-                <canvas id="login-canvas"></canvas>
-                <span class="blob blob-a"></span><span class="blob blob-b"></span>
+                <span class="blob blob-a"></span>
             </div>
             <div id="bg-error">壁纸加载失败</div>
             <div id="login-footer">@LJY2231 · 保留所有权</div>

@@ -1,6 +1,6 @@
 # QQWebchat 交接文档
 
-> 版本：2.2.4 · 更新日期：2026-12-02 · 维护者：ljy2231
+> 版本：2.2.5 · 更新日期：2026-12-02 · 维护者：ljy2231
 
 ## 1. 项目是什么
 
@@ -16,11 +16,11 @@ QQWebchat 是一个连接 NapCat 的单账户 QQ 网页终端，支持私聊/群
 | 项目 | 地址 |
 | --- | --- |
 | 源码仓库 | https://github.com/ljy2231/QQ-web-chat |
-| 最新标签 | `v2.2.4` |
-| Release | https://github.com/ljy2231/QQ-web-chat/releases/tag/v2.2.4 |
-| 成品镜像 | `ghcr.io/ljy2231/qq-web-chat:2.2.4`（公开，可匿名拉取） |
+| 最新标签 | `v2.2.5` |
+| Release | https://github.com/ljy2231/QQ-web-chat/releases/tag/v2.2.5 |
+| 成品镜像 | `ghcr.io/ljy2231/qq-web-chat:2.2.5`（公开，可匿名拉取） |
 
-镜像由 GitHub Actions（`.github/workflows/docker-image.yml`）在推送 `v*` 标签时自动构建并发布，同时打 `2.2.4`、`v2.2.4`、`latest` 三个标签。
+镜像由 GitHub Actions（`.github/workflows/docker-image.yml`）在推送 `v*` 标签时自动构建并发布，同时打 `2.2.5`、`v2.2.5`、`latest` 三个标签。
 
 ## 3. 部署
 
@@ -179,3 +179,4 @@ curl -s http://127.0.0.1:4500/api/ui_settings
 | 2.2.2 | 版本号更新 |
 | 2.2.3 | 蓝灰登录页 |
 | 2.2.4 | 设置弹层（七项 + 部署 + 诊断）、登录图床、修复弹层尺寸与登录层透出 |
+| 2.2.5 | 移除登录页粉色粒子连线、粉色光斑与残留粉色样式 |
