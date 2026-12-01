@@ -1,0 +1,15 @@
+services:
+  web:
+    image: qqwebchat-wizard-demo:${QQWC_BUILD_TARGET:-local}-2.0.1
+    build:
+      context: .
+      network: ${QQWC_BUILD_NETWORK:-none}
+      target: ${QQWC_BUILD_TARGET:-local}
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${QQWC_BIND:-127.0.0.1}:${QQWC_PORT:-4500}:4500"
+    volumes:
+      - state:/data
+volumes:
+  state: {}

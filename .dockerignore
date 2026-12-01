@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!gateway.py
+!server.py
+!setup.html
+!webchat/
+!webchat/*.py
+!templates/
+!templates/*.html
+!static/
+!static/demo.*
+!vendor-amd64/
+!vendor-amd64/**
+!requirements.txt
+**/__pycache__/

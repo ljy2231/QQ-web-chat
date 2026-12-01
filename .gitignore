@@ -1,0 +1,7 @@
+vendor-amd64/
+.env
+__pycache__/
+*.pyc
+*.sqlite3
+data/
+QQWebchat-*.html
