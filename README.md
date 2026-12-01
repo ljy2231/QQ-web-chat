@@ -1,6 +1,12 @@
 # QQWebchat 2.0.1 · Docker Demo
 
-Linux VPS 上准备 Docker Engine 和 Docker Compose v2+。从本仓库部署：
+Linux VPS 上准备 Docker Engine 和 Docker Compose v2+，一行部署：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ljy2231/QQ-web-chat/main/deploy.sh | sh
+```
+
+它会下载 `2.0.1` 源码到 `./qqwebchat`，构建镜像并启动容器，默认监听 `0.0.0.0:4500`。也可以手动：
 
 ```sh
 git clone https://github.com/ljy2231/QQ-web-chat.git
@@ -8,7 +14,7 @@ cd QQ-web-chat
 sh install.sh
 ```
 
-仓库不包含预编译的 Python 依赖，首次构建会联网安装 `aiohttp`，并下载 `python:3.12-slim` 基础镜像。若拿到单文件交付包，也可以直接 `sh ./qqwebchat-demo.run`，它会解包后调用同一个安装脚本。
+仓库不包含预编译的 Python 依赖，首次构建会联网安装 `aiohttp`，并下载 `python:3.12-slim` 基础镜像。若拿到单文件交付包，也可以直接 `sh ./qqwebchat-demo.run`。
 
 默认监听 `0.0.0.0:4500`，以独立容器、独立卷运行。不安装 NapCat，不带原服务的密码、账号、附件或数据库。需要其他端口时执行 `QQWC_PORT=4510 sh install.sh`；另开实例请指定不同的 `QQWC_PROJECT` 和端口。
 
